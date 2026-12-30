@@ -1,0 +1,37 @@
+{
+  "samples": [
+    {
+      "id": "backlit_portrait",
+      "title": "Golden Sunset Silhouette",
+      "subtitle": "Backlit Portrait \u00b7 Heavy Face Shadow",
+      "flaw": "Underexposed foreground (Luma 25\u201348) vs bright sunset sky",
+      "url": "./samples/backlit_portrait.jpg",
+      "suggested_rig": "golden_hour",
+      "depth_url": "./samples/backlit_portrait_depth.png",
+      "normal_url": "./samples/backlit_portrait_normal.png",
+      "faces_detected": 0
+    },
+    {
+      "id": "night_cafe",
+      "title": "Twilight Cafe & Bokeh",
+      "subtitle": "Night Scene \u00b7 22 Pinpoint City Lights",
+      "flaw": "High-ISO color noise, green tint & flat background depth",
+      "url": "./samples/night_cafe.jpg",
+      "suggested_rig": "neon_cyber",
+      "depth_url": "./samples/night_cafe_depth.png",
+      "normal_url": "./samples/night_cafe_normal.png",
+      "faces_detected": 0
+    },
+    {
+      "id": "indoor_desk",
+      "title": "Studio Perfume & Lens",
+      "subtitle": "Flat Indoor Lighting \u00b7 Multi-Depth Planes",
+      "flaw": "Dull midtones, muted speculars & cluttered background",
+      "url": "./samples/indoor_desk.jpg",
+      "suggested_rig": "rembrandt_soft",
+      "depth_url": "./samples/indoor_desk_depth.png",
+      "normal_url": "./samples/indoor_desk_normal.png",
+      "faces_detected": 0
+    }
+  ]
+}
