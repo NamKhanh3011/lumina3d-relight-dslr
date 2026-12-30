@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 import json
 import mimetypes
 import os
@@ -181,20 +182,25 @@ class ApiHandler(BaseHTTPRequestHandler):
 
             if route == "/api/vip-render-4k":
                 token = self.headers.get("X-VIP-Token", "").strip()
-                check = billing_db.verify_pass(token)
-                if not check.get("valid"):
-                    try:
-                        self._read_body()
-                    except Exception:
-                        pass
-                    self._send_json(
-                        402,
-                        {
-                            "error": "vip_required",
-                            "message": "Unlock 24-Hour 4K Darkroom Pass for $1",
-                        },
-                    )
-                    return
+                edge_secret = os.environ.get("EDGE_TUNNEL_SECRET", "").strip()
+                req_edge_secret = self.headers.get("X-Edge-Tunnel-Secret", "").strip()
+                edge_trusted = bool(edge_secret and req_edge_secret and hmac.compare_digest(req_edge_secret, edge_secret))
+
+                if not edge_trusted:
+                    check = billing_db.verify_pass(token)
+                    if not check.get("valid"):
+                        try:
+                            self._read_body()
+                        except Exception:
+                            pass
+                        self._send_json(
+                            402,
+                            {
+                                "error": "vip_required",
+                                "message": "Unlock 24-Hour 4K Darkroom Pass for $1",
+                            },
+                        )
+                        return
 
                 raw = self._read_body()
                 params = {
@@ -214,7 +220,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                     "film_lut": _get_str_param(qs, "film_lut", "none"),
                 }
                 jpeg_bytes, out_w, out_h = vision_engine.process_vip_4k(raw, params)
-                billing_db.increment_export(token)
+                if not edge_trusted:
+                    billing_db.increment_export(token)
                 self._send_bytes(
                     200,
                     jpeg_bytes,
