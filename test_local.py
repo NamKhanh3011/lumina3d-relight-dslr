@@ -203,7 +203,7 @@ def check_vip_billing_and_4k(sample_jpg: bytes) -> None:
     stats_after = json.loads(stats_after_raw)
     assert stats_after["total_passes"] >= stats_before["total_passes"] + 1
     assert stats_after["total_vip_exports"] >= stats_before["total_vip_exports"] + 1
-    assert stats_after["revenue_usd"] >= stats_before["revenue_usd"] + 1.0
+    assert stats_after["revenue_usd"] >= stats_before["revenue_usd"] + 1.99
     print(f"      OK — Stats updated: passes={stats_after['total_passes']}, revenue=${stats_after['revenue_usd']:.2f}, exports={stats_after['total_vip_exports']}")
 
 

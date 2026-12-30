@@ -23,6 +23,7 @@ MIME_OVERRIDES = {
     ".js": "application/javascript; charset=utf-8",
     ".mjs": "application/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
+    ".webmanifest": "application/manifest+json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".jpg": "image/jpeg",
@@ -197,7 +198,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                             402,
                             {
                                 "error": "vip_required",
-                                "message": "Unlock 24-Hour 4K Darkroom Pass for $1",
+                                "message": "Unlock 24-Hour 4K Darkroom Pass for $1.99",
                             },
                         )
                         return
@@ -238,7 +239,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 data = json.loads(raw.decode("utf-8")) if raw else {}
                 email = str(data.get("email", "guest@lumina3d.app")).strip() or "guest@lumina3d.app"
                 mode = str(data.get("mode", "sandbox")).strip() or "sandbox"
-                info = billing_db.create_pass(email=email, mode=mode, duration_seconds=86400, amount_cents=100)
+                info = billing_db.create_pass(email=email, mode=mode, duration_seconds=86400, amount_cents=199)
                 self._send_json(
                     200,
                     {
@@ -246,7 +247,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                         "pass_token": info["token"],
                         "expires_at": info["expires_at"],
                         "remaining_seconds": info["remaining_seconds"],
-                        "plan": "24-Hour Unlimited 4K Darkroom VIP ($1.00)",
+                        "plan": "24-Hour Unlimited 4K Darkroom VIP ($1.99)",
                         "mode": info["mode"],
                     },
                 )
@@ -266,7 +267,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     or payload.get("email")
                     or "vip@lumina3d.app"
                 )
-                info = billing_db.create_pass(email=str(email), mode="webhook", duration_seconds=86400, amount_cents=100)
+                info = billing_db.create_pass(email=str(email), mode="webhook", duration_seconds=86400, amount_cents=199)
                 self._send_json(200, {"ok": True, "pass_token": info["token"], "expires_at": info["expires_at"]})
                 return
 

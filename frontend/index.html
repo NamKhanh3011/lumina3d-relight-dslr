@@ -2,11 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Lumina3D — 3D Studio Relight &amp; f/1.4 DSLR Optical Darkroom</title>
-  <meta name="description" content="Transform dark smartphone photos with real-time 3D studio relighting, optical f/1.4 DSLR bokeh, and cinema film stocks. Free Clean HD • $1 Unlimited 24h 4K VIP.">
-  <link rel="stylesheet" href="./css/variables.css">
-  <link rel="stylesheet" href="./css/darkroom.css">
+  <meta name="description" content="Transform dark smartphone photos with real-time 3D studio relighting, optical f/1.4 DSLR bokeh, and cinema film stocks. Free Clean HD • $1.99 Unlimited 24h 4K VIP.">
+  <meta name="theme-color" content="#0b0c0e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Lumina3D">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" href="./icons/favicon.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./css/variables.css?v=3">
+  <link rel="stylesheet" href="./css/darkroom.css?v=3">
 </head>
 <body>
   <div class="app-shell">
@@ -28,16 +35,34 @@
         <div class="header-divider" aria-hidden="true"></div>
         <div class="value-prop">
           <span>Dark Smartphone Photo &rarr; <strong>3D Studio Light &amp; f/1.4 DSLR Lens</strong></span>
-          <span class="value-pill">Free Clean HD &bull; $1 Unlimited 24h 4K VIP</span>
+          <span class="value-pill">Free Clean HD &bull; $1.99 Unlimited 24h 4K VIP</span>
         </div>
       </div>
 
       <div class="header-right">
+        <button id="btn-share-compare" class="btn-ghost-sm" type="button" title="Share or download Before/After comparison card">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Share B/A</span>
+        </button>
+        <button id="btn-install-pwa" class="btn-install-pwa" type="button" title="Install Lumina3D app to Home Screen">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <path d="M5 20h14"></path>
+          </svg>
+          <span>Install App</span>
+        </button>
         <button id="vip-badge" class="vip-badge" type="button" title="VIP 4K Pass Status">
           <span class="status-dot" aria-hidden="true"></span>
-          <span id="vip-badge-text">$1 / 24h VIP Pass</span>
+          <span id="vip-badge-text">$1.99 / 24h VIP</span>
         </button>
-        <button id="btn-stats" class="btn-ghost-sm" type="button" title="Studio Telemetry &amp; Stats">
+        <button id="btn-stats" class="btn-ghost-sm btn-stats-desktop" type="button" title="Studio Telemetry &amp; Stats">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -132,10 +157,23 @@
       </section>
 
       <!-- Right Control Dock -->
-      <aside class="control-dock" aria-label="Image grading controls">
+      <aside class="control-dock" data-active-tab="light" aria-label="Image grading controls">
+        <!-- Mobile Category Tabs (shown <= 900px) -->
+        <nav id="mobile-dock-tabs" class="mobile-dock-tabs" role="tablist" aria-label="Control categories">
+          <button class="dock-tab-btn" type="button" role="tab" aria-selected="false" data-dock-tab="clean">
+            Clean HD ($0)
+          </button>
+          <button class="dock-tab-btn active" type="button" role="tab" aria-selected="true" data-dock-tab="light">
+            &#9733; 3D Light
+          </button>
+          <button class="dock-tab-btn" type="button" role="tab" aria-selected="false" data-dock-tab="lens">
+            f/1.4 &amp; Film
+          </button>
+        </nav>
+
         <div class="dock-scroll">
           <!-- Section 1: Free Clean HD ($0) -->
-          <section class="dock-section">
+          <section class="dock-section" data-mobile-pane="clean">
             <div class="section-header">
               <div class="section-title-group">
                 <h2 class="section-title">Free Clean HD</h2>
@@ -185,124 +223,131 @@
             </div>
           </section>
 
-          <!-- Section 2: $1 VIP 3D Darkroom -->
-          <section class="dock-section vip-section">
-            <div class="section-header">
-              <div class="section-title-group">
-                <h2 class="section-title">&#9733; 3D Darkroom</h2>
-                <span class="section-tag vip">Live Preview Free</span>
+          <!-- Section 2: $1.99 VIP 3D Darkroom -->
+          <section class="dock-section vip-section" data-mobile-group="vip">
+            <div class="mobile-pane-block" data-mobile-pane="light">
+              <div class="section-header">
+                <div class="section-title-group">
+                  <h2 class="section-title">&#9733; 3D Darkroom</h2>
+                  <span class="section-tag vip">Live Preview Free</span>
+                </div>
+                <button id="btn-reset-vip" class="btn-reset" type="button">Reset</button>
               </div>
-              <button id="btn-reset-vip" class="btn-reset" type="button">Reset</button>
-            </div>
 
-            <div class="sub-label">
-              <span>Lighting Rigs</span>
-              <span id="active-rig-name" class="mono">Golden Hour</span>
-            </div>
-            <div id="rig-grid" class="rig-grid" role="group" aria-label="3D lighting rigs">
-              <button class="rig-chip active" type="button" data-rig="golden_hour">
-                <span class="rig-swatch" style="background:#ffb464;--swatch-glow:rgba(255,180,100,0.65);"></span>
-                <span>Golden Hour Sun</span>
-              </button>
-              <button class="rig-chip" type="button" data-rig="neon_cyber">
-                <span class="rig-swatch" style="background:linear-gradient(135deg,#ff2a85 50%,#00e5ff 50%);--swatch-glow:rgba(255,42,133,0.65);"></span>
-                <span>Cyberpunk Dual Neon</span>
-              </button>
-              <button class="rig-chip" type="button" data-rig="rembrandt_soft">
-                <span class="rig-swatch" style="background:#ffe6c4;--swatch-glow:rgba(255,230,196,0.5);"></span>
-                <span>Rembrandt Studio</span>
-              </button>
-              <button class="rig-chip" type="button" data-rig="moonlight_cool">
-                <span class="rig-swatch" style="background:#78a6ff;--swatch-glow:rgba(120,166,255,0.6);"></span>
-                <span>Cool Moonlight</span>
-              </button>
-              <button class="rig-chip span-2" type="button" data-rig="sunset_rim">
-                <span class="rig-swatch" style="background:linear-gradient(135deg,#ff6e42,#ffbe55);--swatch-glow:rgba(255,110,66,0.65);"></span>
-                <span>Sunset Rim Backlight</span>
-              </button>
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label class="slider-label" for="slider-light-intensity">3D Light Intensity</label>
-                <span id="val-light-intensity" class="slider-val accent">0.85</span>
+              <div class="sub-label">
+                <span>Lighting Rigs</span>
+                <span id="active-rig-name" class="mono">Golden Hour</span>
               </div>
-              <input id="slider-light-intensity" class="optical-slider vip" type="range" min="0" max="1.5" step="0.01" value="0.85">
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label class="slider-label" for="slider-light-z">Light Height (Z)</label>
-                <span id="val-light-z" class="slider-val accent">0.45</span>
+              <div id="rig-grid" class="rig-grid" role="group" aria-label="3D lighting rigs">
+                <button class="rig-chip active" type="button" data-rig="golden_hour">
+                  <span class="rig-swatch" style="background:#ffb464;--swatch-glow:rgba(255,180,100,0.65);"></span>
+                  <span>Golden Hour Sun</span>
+                </button>
+                <button class="rig-chip" type="button" data-rig="neon_cyber">
+                  <span class="rig-swatch" style="background:linear-gradient(135deg,#ff2a85 50%,#00e5ff 50%);--swatch-glow:rgba(255,42,133,0.65);"></span>
+                  <span>Cyberpunk Dual Neon</span>
+                </button>
+                <button class="rig-chip" type="button" data-rig="rembrandt_soft">
+                  <span class="rig-swatch" style="background:#ffe6c4;--swatch-glow:rgba(255,230,196,0.5);"></span>
+                  <span>Rembrandt Studio</span>
+                </button>
+                <button class="rig-chip" type="button" data-rig="moonlight_cool">
+                  <span class="rig-swatch" style="background:#78a6ff;--swatch-glow:rgba(120,166,255,0.6);"></span>
+                  <span>Cool Moonlight</span>
+                </button>
+                <button class="rig-chip span-2" type="button" data-rig="sunset_rim">
+                  <span class="rig-swatch" style="background:linear-gradient(135deg,#ff6e42,#ffbe55);--swatch-glow:rgba(255,110,66,0.65);"></span>
+                  <span>Sunset Rim Backlight</span>
+                </button>
               </div>
-              <input id="slider-light-z" class="optical-slider vip" type="range" min="0.15" max="1.2" step="0.01" value="0.45">
-            </div>
 
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label class="slider-label" for="slider-ambient-dim">Background Mood Dim</label>
-                <span id="val-ambient-dim" class="slider-val accent">0.35</span>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <label class="slider-label" for="slider-light-intensity">3D Light Intensity</label>
+                  <span id="val-light-intensity" class="slider-val accent">0.85</span>
+                </div>
+                <input id="slider-light-intensity" class="optical-slider vip" type="range" min="0" max="1.5" step="0.01" value="0.85">
               </div>
-              <input id="slider-ambient-dim" class="optical-slider vip" type="range" min="0" max="0.85" step="0.01" value="0.35">
-            </div>
 
-            <div class="sub-label">
-              <span>Optical DSLR Lens Bokeh</span>
-              <span class="mono">50mm Summilux</span>
-            </div>
-
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label class="slider-label" for="slider-bokeh">Aperture</label>
-                <span id="val-bokeh" class="slider-val accent">f/4.7</span>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <label class="slider-label" for="slider-light-z">Light Height (Z)</label>
+                  <span id="val-light-z" class="slider-val accent">0.45</span>
+                </div>
+                <input id="slider-light-z" class="optical-slider vip" type="range" min="0.15" max="1.2" step="0.01" value="0.45">
               </div>
-              <input id="slider-bokeh" class="optical-slider vip" type="range" min="0" max="1" step="0.01" value="0.50">
-            </div>
 
-            <div class="slider-row">
-              <div class="slider-meta">
-                <label class="slider-label" for="slider-focal-depth">Focus Depth</label>
-                <span id="val-focal-depth" class="slider-val accent">0.78</span>
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <label class="slider-label" for="slider-ambient-dim">Background Mood Dim</label>
+                  <span id="val-ambient-dim" class="slider-val accent">0.35</span>
+                </div>
+                <input id="slider-ambient-dim" class="optical-slider vip" type="range" min="0" max="0.85" step="0.01" value="0.35">
               </div>
-              <input id="slider-focal-depth" class="optical-slider vip" type="range" min="0" max="1" step="0.01" value="0.78">
             </div>
 
-            <div class="sub-label">
-              <span>Cinema Film Stock</span>
-              <span class="mono">3D LUT</span>
-            </div>
-            <div id="film-grid" class="film-grid" role="group" aria-label="Cinema film stock">
-              <button class="film-chip active" type="button" data-lut="none">
-                <span class="film-name">Natural Digital</span>
-                <span class="film-sub">Neutral Rec.709</span>
-              </button>
-              <button class="film-chip" type="button" data-lut="portra_400">
-                <span class="film-name">Kodak Portra 400</span>
-                <span class="film-sub">Warm Skin &amp; Cream</span>
-              </button>
-              <button class="film-chip" type="button" data-lut="cinestill_800t">
-                <span class="film-name">Cinestill 800T</span>
-                <span class="film-sub">Tungsten Halation</span>
-              </button>
-              <button class="film-chip" type="button" data-lut="leica_bw">
-                <span class="film-name">Leica Monochrom</span>
-                <span class="film-sub">Silver Gelatin B&amp;W</span>
-              </button>
+            <div class="mobile-pane-block" data-mobile-pane="lens">
+              <div class="sub-label">
+                <span>Optical DSLR Lens Bokeh</span>
+                <span class="mono">50mm Summilux</span>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <label class="slider-label" for="slider-bokeh">Aperture</label>
+                  <span id="val-bokeh" class="slider-val accent">f/4.7</span>
+                </div>
+                <input id="slider-bokeh" class="optical-slider vip" type="range" min="0" max="1" step="0.01" value="0.50">
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-meta">
+                  <label class="slider-label" for="slider-focal-depth">Focus Depth</label>
+                  <span id="val-focal-depth" class="slider-val accent">0.78</span>
+                </div>
+                <input id="slider-focal-depth" class="optical-slider vip" type="range" min="0" max="1" step="0.01" value="0.78">
+              </div>
+
+              <div class="sub-label">
+                <span>Cinema Film Stock</span>
+                <span class="mono">3D LUT</span>
+              </div>
+              <div id="film-grid" class="film-grid" role="group" aria-label="Cinema film stock">
+                <button class="film-chip active" type="button" data-lut="none">
+                  <span class="film-name">Natural Digital</span>
+                  <span class="film-sub">Neutral Rec.709</span>
+                </button>
+                <button class="film-chip" type="button" data-lut="portra_400">
+                  <span class="film-name">Kodak Portra 400</span>
+                  <span class="film-sub">Warm Skin &amp; Cream</span>
+                </button>
+                <button class="film-chip" type="button" data-lut="cinestill_800t">
+                  <span class="film-name">Cinestill 800T</span>
+                  <span class="film-sub">Tungsten Halation</span>
+                </button>
+                <button class="film-chip" type="button" data-lut="leica_bw">
+                  <span class="film-name">Leica Monochrom</span>
+                  <span class="film-sub">Silver Gelatin B&amp;W</span>
+                </button>
+              </div>
             </div>
           </section>
         </div>
 
         <!-- Sticky Dual Export Footer -->
         <footer class="dock-footer">
-          <button id="btn-export-free" class="btn-export btn-export-free" type="button">
-            <span>Download Clean HD (1920p, No Watermark) &mdash; $0</span>
-          </button>
-          <button id="btn-export-vip" class="btn-export btn-export-vip" type="button">
-            <span id="btn-export-vip-text">Export 4K Ultra-HD Master (3840p) &mdash; $1 / 24h Pass</span>
-          </button>
+          <div class="export-btn-group">
+            <button id="btn-export-free" class="btn-export btn-export-free" type="button">
+              <span class="export-label-desktop">Download Clean HD (1920p, No Watermark) &mdash; $0</span>
+              <span class="export-label-mobile">Free HD ($0)</span>
+            </button>
+            <button id="btn-export-vip" class="btn-export btn-export-vip" type="button">
+              <span id="btn-export-vip-text">Export 4K Ultra-HD Master (3840p) &mdash; $1.99 / 24h</span>
+            </button>
+          </div>
           <div class="export-sub">
             <span id="engine-badge">WebGL2 60fps</span>
-            <span>No Watermarks &bull; Zero Subscription</span>
+            <a href="https://velvetmic.namkhanh3011.workers.dev" target="_blank" rel="noopener" class="cross-promo-link">Try VelvetMic Vocal AI &rarr;</a>
           </div>
         </footer>
       </aside>
@@ -333,7 +378,7 @@
           </div>
           <div class="compare-box highlight">
             <div class="compare-label">Lumina3D 24h Pass</div>
-            <div class="compare-price">$1.00<small>/24h</small></div>
+            <div class="compare-price">$1.99<small>/24h</small></div>
             <div class="compare-note">One-time &bull; Zero lock-in</div>
           </div>
         </div>
@@ -349,11 +394,11 @@
           <label class="form-label" for="checkout-email">Receipt &amp; Pass Email</label>
           <input id="checkout-email" class="form-input" type="email" placeholder="photographer@studio.com" value="studio@lumina3d.app" required>
           <button id="btn-checkout-submit" class="btn-export btn-export-vip" type="submit">
-            <span>Unlock 24h 4K Pass &mdash; $1.00 (Demo Sandbox)</span>
+            <span>Unlock 24h 4K Pass &mdash; $1.99</span>
           </button>
         </form>
         <p class="sandbox-note">
-          Sandbox demo checkout issues a real 24-hour signed token verified by the backend. No card is charged.
+          One-time pass &mdash; no auto-renewal, no subscription trap. Instant 24h unlimited 4K exports.
         </p>
       </div>
     </div>
@@ -400,9 +445,42 @@
     </div>
   </div>
 
+  <!-- ── iOS / Manual Add-to-Home-Screen Modal ──────────────── -->
+  <div id="ios-install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-card brass">
+      <div class="modal-header">
+        <div>
+          <div class="modal-eyebrow">Install Lumina3D App</div>
+          <h3 id="ios-install-title" class="modal-title">Add to Home Screen (Free)</h3>
+        </div>
+        <button id="btn-close-ios-install" class="modal-close" type="button" aria-label="Close install instructions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="install-steps">
+          <div class="install-step">
+            <span class="step-num">1</span>
+            <div><strong>Tap Share</strong> in your browser toolbar (Safari on iPhone or <strong>&#8942; Menu</strong> on Android Chrome).</div>
+          </div>
+          <div class="install-step">
+            <span class="step-num">2</span>
+            <div>Choose <strong>&ldquo;Add to Home Screen&rdquo;</strong> or <strong>&ldquo;Install App&rdquo;</strong> to launch Lumina3D full-screen like a native app.</div>
+          </div>
+        </div>
+        <button id="btn-got-it-install" class="btn-export btn-export-vip" type="button">
+          <span>Got it</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Stack -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script type="module" src="./js/app.js?v=2"></script>
+  <script type="module" src="./js/app.js?v=3"></script>
 </body>
 </html>
