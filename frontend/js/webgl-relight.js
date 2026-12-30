@@ -340,9 +340,11 @@ const LUT_INDEX = {
 export class WebGLRelightEngine {
   /**
    * @param {HTMLCanvasElement} canvas
+   * @param {{ preserveDrawingBuffer?: boolean }} [opts]
    */
-  constructor(canvas) {
+  constructor(canvas, opts = {}) {
     this.canvas = canvas;
+    this.preserveDrawingBuffer = Boolean(opts.preserveDrawingBuffer);
     this.gl = null;
     this.ctx2d = null;
     this.mode = 'webgl2';
@@ -389,7 +391,7 @@ export class WebGLRelightEngine {
       gl = this.canvas.getContext('webgl2', {
         alpha: false,
         antialias: false,
-        preserveDrawingBuffer: false,
+        preserveDrawingBuffer: this.preserveDrawingBuffer,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -687,5 +689,27 @@ export class WebGLRelightEngine {
 
   getEngineLabel() {
     return this.mode === 'webgl2' ? 'WebGL2 60fps' : 'Canvas2D Fallback';
+  }
+
+  dispose() {
+    if (this.rafId !== null) {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+    this.dirty = false;
+    if (this.gl) {
+      const gl = this.gl;
+      try {
+        Object.values(this.textures).forEach((tex) => tex && gl.deleteTexture(tex));
+        if (this.program) gl.deleteProgram(this.program);
+        if (this.vao) gl.deleteVertexArray(this.vao);
+        const loseExt = gl.getExtension('WEBGL_lose_context');
+        if (loseExt) loseExt.loseContext();
+      } catch {
+        // ignore cleanup errors
+      }
+      this.gl = null;
+    }
+    this.textures = {};
   }
 }

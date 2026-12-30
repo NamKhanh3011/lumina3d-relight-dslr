@@ -79,6 +79,40 @@ export class CheckoutManager {
   }
 
   async verifyStoredPass() {
+    // Auto-claim paid VIP pass after redirect back from Polar.sh / Lemon Squeezy
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('payment') === 'success') {
+      let pendingEmail = '';
+      try {
+        pendingEmail = localStorage.getItem('lumina3d_pending_vip_email') || '';
+      } catch {
+        pendingEmail = '';
+      }
+      if (pendingEmail) {
+        try {
+          const claimRes = await fetch(`./api/claim-pass?email=${encodeURIComponent(pendingEmail)}`);
+          if (claimRes.ok) {
+            const claimed = await claimRes.json();
+            if (claimed?.pass_token) {
+              localStorage.setItem(TOKEN_STORAGE_KEY, claimed.pass_token);
+              localStorage.removeItem('lumina3d_pending_vip_email');
+              this.token = claimed.pass_token;
+              this.isActive = true;
+              this.remainingSeconds = Number(claimed.remaining_seconds || 86400);
+              this._startCountdown();
+              this._syncUI();
+              this.opts.onToast('Payment confirmed! 24h Unlimited 4K VIP Pass unlocked.', 'vip');
+              window.history.replaceState({}, '', window.location.pathname);
+              return true;
+            }
+          }
+        } catch {
+          // fall through to normal token verification
+        }
+      }
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
     let saved = null;
     try {
       saved = localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -225,7 +259,11 @@ export class CheckoutManager {
         res = await fetch('./api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, mode: 'sandbox' }),
+          body: JSON.stringify({
+            email,
+            mode: 'auto',
+            return_url: window.location.origin + window.location.pathname,
+          }),
         });
       } catch {
         res = null;
@@ -238,6 +276,15 @@ export class CheckoutManager {
         localStorage.setItem('lumina3d_local_passes', String(Number(localStorage.getItem('lumina3d_local_passes') || '0') + 1));
       } else {
         data = await res.json().catch(() => ({}));
+        if (res.ok && data.checkout_url) {
+          try {
+            localStorage.setItem('lumina3d_pending_vip_email', email);
+          } catch {
+            // ignore
+          }
+          window.location.href = data.checkout_url;
+          return;
+        }
         if (!res.ok || !data.pass_token) {
           throw new Error(data.message || data.error || 'Checkout failed');
         }
