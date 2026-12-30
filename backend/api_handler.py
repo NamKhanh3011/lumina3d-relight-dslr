@@ -16,6 +16,7 @@ from backend import billing_db, sample_generator, vision_engine
 BASE_DIR = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = BASE_DIR / "frontend"
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024  # 25 MB raw image cap
+LIFETIME_SECONDS = 100 * 365 * 86400  # 3153600000s (permanent lifetime unlock)
 
 MIME_OVERRIDES = {
     ".html": "text/html; charset=utf-8",
@@ -198,7 +199,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                             402,
                             {
                                 "error": "vip_required",
-                                "message": "Unlock 24-Hour 4K Darkroom Pass for $1.99",
+                                "message": "Unlock Lifetime 4K Darkroom VIP for $1.99",
                             },
                         )
                         return
@@ -239,7 +240,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 data = json.loads(raw.decode("utf-8")) if raw else {}
                 email = str(data.get("email", "guest@lumina3d.app")).strip() or "guest@lumina3d.app"
                 mode = str(data.get("mode", "sandbox")).strip() or "sandbox"
-                info = billing_db.create_pass(email=email, mode=mode, duration_seconds=86400, amount_cents=199)
+                info = billing_db.create_pass(email=email, mode=mode, duration_seconds=LIFETIME_SECONDS, amount_cents=199)
                 self._send_json(
                     200,
                     {
@@ -247,7 +248,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                         "pass_token": info["token"],
                         "expires_at": info["expires_at"],
                         "remaining_seconds": info["remaining_seconds"],
-                        "plan": "24-Hour Unlimited 4K Darkroom VIP ($1.99)",
+                        "plan": "Lifetime Unlimited 4K Darkroom VIP ($1.99 — One-Time)",
                         "mode": info["mode"],
                     },
                 )
@@ -267,7 +268,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                     or payload.get("email")
                     or "vip@lumina3d.app"
                 )
-                info = billing_db.create_pass(email=str(email), mode="webhook", duration_seconds=86400, amount_cents=199)
+                info = billing_db.create_pass(email=str(email), mode="webhook", duration_seconds=LIFETIME_SECONDS, amount_cents=199)
                 self._send_json(200, {"ok": True, "pass_token": info["token"], "expires_at": info["expires_at"]})
                 return
 
