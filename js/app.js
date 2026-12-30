@@ -4,9 +4,9 @@
  * /api/analyze-depth normal/depth textures, real-time WebGL2 shader updates, and exports.
  */
 
-import { WebGLRelightEngine } from './webgl-relight.js';
-import { StageOverlayController } from './split-view.js';
-import { CheckoutManager } from './checkout.js';
+import { WebGLRelightEngine } from './webgl-relight.js?v=2';
+import { StageOverlayController } from './split-view.js?v=2';
+import { CheckoutManager } from './checkout.js?v=2';
 
 const LIGHTING_RIGS = {
   golden_hour: {
@@ -658,30 +658,51 @@ class LuminaApp {
     if (!this.engine.sourceImg) {
       throw new Error('No image loaded.');
     }
-    const iw = this.engine.imageWidth;
-    const ih = this.engine.imageHeight;
-    const scale = isVip ? maxLongEdge / Math.max(iw, ih) : Math.min(1, maxLongEdge / Math.max(iw, ih));
-    const ow = Math.max(1, Math.round(iw * scale));
-    const oh = Math.max(1, Math.round(ih * scale));
+    const natW = this.engine.sourceImg.naturalWidth || this.engine.sourceImg.width || this.engine.imageWidth;
+    const natH = this.engine.sourceImg.naturalHeight || this.engine.sourceImg.height || this.engine.imageHeight;
+    const scale = isVip ? maxLongEdge / Math.max(natW, natH) : Math.min(1, maxLongEdge / Math.max(natW, natH));
+    const ow = Math.max(1, Math.round(natW * scale));
+    const oh = Math.max(1, Math.round(natH * scale));
 
     const off = document.createElement('canvas');
     off.width = ow;
     off.height = oh;
-    const offEngine = new WebGLRelightEngine(off);
-    offEngine.setSourceImage(this.engine.sourceImg);
-    if (this.engine.depthImg) offEngine.setDepthMap(this.engine.depthImg);
-    if (this.engine.normalImg) offEngine.setNormalMap(this.engine.normalImg);
-    offEngine.updateParams({
-      ...this.state,
-      ...(isVip ? {} : { light_intensity: 0, ambient_dim: 0, bokeh_blur: 0, film_lut: 'none' }),
-      split_x: -1.0,
-      view_mode: 0,
-    });
-    offEngine._render();
+    const offEngine = new WebGLRelightEngine(off, { preserveDrawingBuffer: true });
+    try {
+      offEngine.setSourceImage(this.engine.sourceImg);
+      if (this.engine.depthImg) offEngine.setDepthMap(this.engine.depthImg);
+      if (this.engine.normalImg) offEngine.setNormalMap(this.engine.normalImg);
+      offEngine.updateParams({
+        ...this.state,
+        ...(isVip ? {} : { light_intensity: 0, ambient_dim: 0, bokeh_blur: 0, film_lut: 'none' }),
+        split_x: -1.0,
+        view_mode: 0,
+      });
 
-    const blob = await new Promise((resolve) => off.toBlob((b) => resolve(b), 'image/jpeg', 0.94));
-    if (!blob) throw new Error('Could not encode JPEG output.');
-    return { blob, resolution: `${ow}x${oh}` };
+      // Cancel async rAF and restore target export dimensions before synchronous draw
+      if (offEngine.rafId !== null) {
+        cancelAnimationFrame(offEngine.rafId);
+        offEngine.rafId = null;
+      }
+      offEngine.dirty = false;
+      off.width = ow;
+      off.height = oh;
+      offEngine.render();
+      if (offEngine.gl) offEngine.gl.finish();
+
+      let blob = await new Promise((resolve) => off.toBlob((b) => resolve(b), 'image/jpeg', 0.94));
+      if (!blob) {
+        const dataUrl = off.toDataURL('image/jpeg', 0.94);
+        const bin = atob(dataUrl.split(',')[1]);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        blob = new Blob([bytes], { type: 'image/jpeg' });
+      }
+      if (!blob || blob.size === 0) throw new Error('Could not encode JPEG output.');
+      return { blob, resolution: `${ow}x${oh}` };
+    } finally {
+      offEngine.dispose();
+    }
   }
 
   async _ingestImageBlob(rawBlob) {
@@ -846,7 +867,7 @@ class LuminaApp {
         light_y: this.state.light_y.toFixed(3),
         light_z: this.state.light_z.toFixed(3),
         light_intensity: this.state.light_intensity.toFixed(2),
-        light_color: this.state.light_color,
+        light_color: this.state.rig_id || 'golden_hour',
         ambient_dim: this.state.ambient_dim.toFixed(2),
         bokeh_blur: this.state.bokeh_blur.toFixed(2),
         focal_depth: this.state.focal_depth.toFixed(2),
