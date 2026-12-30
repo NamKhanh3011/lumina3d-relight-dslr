@@ -4,9 +4,9 @@
  * /api/analyze-depth normal/depth textures, real-time WebGL2 shader updates, and exports.
  */
 
-import { WebGLRelightEngine } from './webgl-relight.js?v=3';
-import { StageOverlayController } from './split-view.js?v=3';
-import { CheckoutManager } from './checkout.js?v=3';
+import { WebGLRelightEngine } from './webgl-relight.js?v=4';
+import { StageOverlayController } from './split-view.js?v=4';
+import { CheckoutManager } from './checkout.js?v=4';
 
 const LIGHTING_RIGS = {
   golden_hour: {
@@ -1061,7 +1061,7 @@ class LuminaApp {
       if (res && res.status === 402) {
         this.checkout.invalidatePass();
         this.checkout.openCheckout(() => this._exportVip4K());
-        showToast('VIP 24h Pass required for 4K Ultra-HD exports.', 'vip');
+        showToast('Lifetime VIP Pass required for 4K Ultra-HD exports.', 'vip');
         return;
       }
 

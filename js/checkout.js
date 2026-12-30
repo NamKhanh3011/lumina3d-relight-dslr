@@ -1,8 +1,9 @@
 /**
- * Lumina3D — VIP 24h Pass Checkout, Token Verification & Studio Telemetry Manager
+ * Lumina3D — Lifetime VIP Checkout, Token Verification & Studio Telemetry Manager
  */
 
 const TOKEN_STORAGE_KEY = 'lumina3d_vip_token';
+const LIFETIME_SECONDS = 3153600000;
 
 function formatCountdown(totalSeconds) {
   const s = Math.max(0, Math.floor(totalSeconds));
@@ -47,7 +48,7 @@ export class CheckoutManager {
 
     o.vipBadgeEl.addEventListener('click', () => {
       if (this.isActive) {
-        o.onToast(`24h VIP Pass active — ${formatCountdown(this.remainingSeconds)} remaining.`, 'vip');
+        o.onToast('Lifetime VIP Pass active — unlimited 4K exports forever.', 'vip');
       } else {
         this.openCheckout();
       }
@@ -98,10 +99,10 @@ export class CheckoutManager {
               localStorage.removeItem('lumina3d_pending_vip_email');
               this.token = claimed.pass_token;
               this.isActive = true;
-              this.remainingSeconds = Number(claimed.remaining_seconds || 86400);
+              this.remainingSeconds = Number(claimed.remaining_seconds || LIFETIME_SECONDS);
               this._startCountdown();
               this._syncUI();
-              this.opts.onToast('Payment confirmed! 24h Unlimited 4K VIP Pass unlocked.', 'vip');
+              this.opts.onToast('Payment confirmed! Lifetime Unlimited 4K VIP unlocked.', 'vip');
               window.history.replaceState({}, '', window.location.pathname);
               return true;
             }
@@ -251,7 +252,7 @@ export class CheckoutManager {
     const btn = this.opts.checkoutSubmitEl;
     const prevHtml = btn.innerHTML;
     btn.disabled = true;
-    btn.textContent = 'Activating 24h 4K Pass…';
+    btn.textContent = 'Activating Lifetime 4K VIP…';
 
     try {
       let res = null;
@@ -271,8 +272,8 @@ export class CheckoutManager {
 
       let data;
       if (!res || res.status === 404 || res.status === 405) {
-        const exp = Math.floor(Date.now() / 1000) + 86400;
-        data = { pass_token: `local_vip_${exp}`, remaining_seconds: 86400 };
+        const exp = Math.floor(Date.now() / 1000) + LIFETIME_SECONDS;
+        data = { pass_token: `local_vip_${exp}`, remaining_seconds: LIFETIME_SECONDS };
         localStorage.setItem('lumina3d_local_passes', String(Number(localStorage.getItem('lumina3d_local_passes') || '0') + 1));
       } else {
         data = await res.json().catch(() => ({}));
@@ -292,7 +293,7 @@ export class CheckoutManager {
 
       this.token = data.pass_token;
       this.isActive = true;
-      this.remainingSeconds = Number(data.remaining_seconds || 86400);
+      this.remainingSeconds = Number(data.remaining_seconds || LIFETIME_SECONDS);
       try {
         localStorage.setItem(TOKEN_STORAGE_KEY, this.token);
       } catch {
@@ -302,7 +303,7 @@ export class CheckoutManager {
       this._startCountdown();
       this._syncUI();
       this.closeCheckout();
-      this.opts.onToast('24h Unlimited 4K VIP Pass Unlocked! Exporting ready.', 'vip');
+      this.opts.onToast('Lifetime 4K VIP Pass Unlocked! Unlimited exports forever.', 'vip');
 
       if (this.onUnlockedCallback) {
         const cb = this.onUnlockedCallback;
@@ -394,16 +395,16 @@ export class CheckoutManager {
     const o = this.opts;
     if (this.isActive) {
       o.vipBadgeEl.classList.add('active');
-      o.vipBadgeTextEl.textContent = `VIP ACTIVE • ${formatCountdown(this.remainingSeconds)}`;
+      o.vipBadgeTextEl.textContent = 'VIP ACTIVE • LIFETIME';
       o.vipBadgeTextEl.classList.add('mono');
       o.exportVipBtnEl.classList.add('unlocked');
-      o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) • VIP Unlocked';
+      o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) • Lifetime VIP';
     } else {
       o.vipBadgeEl.classList.remove('active');
-      o.vipBadgeTextEl.textContent = '$1.99 / 24h VIP';
+      o.vipBadgeTextEl.textContent = '$1.99 Lifetime VIP';
       o.vipBadgeTextEl.classList.remove('mono');
       o.exportVipBtnEl.classList.remove('unlocked');
-      o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) — $1.99 / 24h';
+      o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) — $1.99 Lifetime';
     }
   }
 }
