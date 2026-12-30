@@ -4,9 +4,9 @@
  * /api/analyze-depth normal/depth textures, real-time WebGL2 shader updates, and exports.
  */
 
-import { WebGLRelightEngine } from './webgl-relight.js?v=2';
-import { StageOverlayController } from './split-view.js?v=2';
-import { CheckoutManager } from './checkout.js?v=2';
+import { WebGLRelightEngine } from './webgl-relight.js?v=3';
+import { StageOverlayController } from './split-view.js?v=3';
+import { CheckoutManager } from './checkout.js?v=3';
 
 const LIGHTING_RIGS = {
   golden_hour: {
@@ -225,6 +225,7 @@ class LuminaApp {
 
     this._bindControls();
     this._bindUploadAndDragDrop();
+    this._bindMobileAndPwa();
     this._bindResize();
     this._syncAllControlsToState();
     this.overlay.setOrbAppearance(this.state.light_color, this.state.rig_id === 'neon_cyber');
@@ -346,6 +347,175 @@ class LuminaApp {
     // Export Buttons
     document.getElementById('btn-export-free').addEventListener('click', () => this._exportFree());
     document.getElementById('btn-export-vip').addEventListener('click', () => this._exportVip4K());
+    document.getElementById('btn-share-compare').addEventListener('click', () => this._shareBeforeAfter());
+  }
+
+  _bindMobileAndPwa() {
+    // Mobile dock category tabs
+    const dock = document.querySelector('.control-dock');
+    const tabBtns = document.querySelectorAll('#mobile-dock-tabs .dock-tab-btn');
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.dockTab;
+        if (dock && tab) dock.setAttribute('data-active-tab', tab);
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+      });
+    });
+
+    // Register Service Worker for installable PWA
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // PWA Install App prompt handling
+    const installBtn = document.getElementById('btn-install-pwa');
+    const iosModal = document.getElementById('ios-install-modal');
+    const closeIos = () => iosModal && iosModal.classList.add('hidden');
+    document.getElementById('btn-close-ios-install').addEventListener('click', closeIos);
+    document.getElementById('btn-got-it-install').addEventListener('click', closeIos);
+    iosModal.addEventListener('click', (e) => {
+      if (e.target === iosModal) closeIos();
+    });
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone && installBtn) {
+      installBtn.classList.add('hidden');
+    }
+
+    this._deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      this._deferredInstallPrompt = e;
+      if (installBtn) installBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      this._deferredInstallPrompt = null;
+      if (installBtn) installBtn.classList.add('hidden');
+      showToast('Lumina3D installed to your Home Screen!', 'vip');
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (this._deferredInstallPrompt) {
+          this._deferredInstallPrompt.prompt();
+          await this._deferredInstallPrompt.userChoice.catch(() => {});
+          this._deferredInstallPrompt = null;
+        } else {
+          iosModal.classList.remove('hidden');
+        }
+      });
+    }
+  }
+
+  async _shareBeforeAfter() {
+    if (!this.engine.sourceImg) {
+      showToast('Load a photo first to create a Before/After card.', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('btn-share-compare');
+    btn.disabled = true;
+    try {
+      const natW = this.engine.sourceImg.naturalWidth || this.engine.imageWidth;
+      const natH = this.engine.sourceImg.naturalHeight || this.engine.imageHeight;
+      const scale = Math.min(1, 1600 / Math.max(natW, natH));
+      const ow = Math.max(320, Math.round(natW * scale));
+      const oh = Math.max(240, Math.round(natH * scale));
+
+      const off = document.createElement('canvas');
+      off.width = ow;
+      off.height = oh;
+      const offEngine = new WebGLRelightEngine(off, { preserveDrawingBuffer: true });
+      let outCanvas = off;
+      try {
+        offEngine.setSourceImage(this.engine.sourceImg);
+        if (this.engine.depthImg) offEngine.setDepthMap(this.engine.depthImg);
+        if (this.engine.normalImg) offEngine.setNormalMap(this.engine.normalImg);
+        offEngine.updateParams({
+          ...this.state,
+          split_x: 0.5,
+          view_mode: 0,
+        });
+        if (offEngine.rafId !== null) {
+          cancelAnimationFrame(offEngine.rafId);
+          offEngine.rafId = null;
+        }
+        offEngine.dirty = false;
+        off.width = ow;
+        off.height = oh;
+        offEngine.render();
+        if (offEngine.gl) offEngine.gl.finish();
+
+        const comp = document.createElement('canvas');
+        comp.width = ow;
+        comp.height = oh;
+        const ctx = comp.getContext('2d');
+        ctx.drawImage(off, 0, 0, ow, oh);
+
+        // Crisp brass split line + minimal watermarked labels on viral share card
+        const sx = Math.round(ow * 0.5);
+        ctx.fillStyle = '#e5a93c';
+        ctx.fillRect(sx - 1, 0, 3, oh);
+
+        const pad = Math.max(12, Math.round(ow * 0.018));
+        const fontSize = Math.max(13, Math.round(ow * 0.017));
+        ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textBaseline = 'middle';
+
+        const drawPill = (text, x, y, alignRight, accent) => {
+          const metrics = ctx.measureText(text);
+          const pw = Math.round(metrics.width + fontSize * 1.3);
+          const ph = Math.round(fontSize * 1.9);
+          const px = alignRight ? x - pw : x;
+          ctx.fillStyle = 'rgba(11, 12, 14, 0.78)';
+          ctx.beginPath();
+          ctx.roundRect(px, y, pw, ph, 6);
+          ctx.fill();
+          ctx.strokeStyle = accent ? 'rgba(229, 169, 60, 0.85)' : 'rgba(255, 255, 255, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = accent ? '#f3c76b' : '#f4f4f5';
+          ctx.fillText(text, px + fontSize * 0.65, y + ph / 2);
+        };
+
+        drawPill('BEFORE', pad, pad, false, false);
+        drawPill('LUMINA3D • 3D RELIGHT', ow - pad, pad, true, true);
+        outCanvas = comp;
+      } finally {
+        offEngine.dispose();
+      }
+
+      const blob = await new Promise((resolve) => outCanvas.toBlob((b) => resolve(b), 'image/jpeg', 0.92));
+      if (!blob) throw new Error('Could not encode comparison card.');
+
+      const filename = `${this.currentBasename}-before-after.jpg`;
+      const shareFile = new File([blob], filename, { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [shareFile] })) {
+        try {
+          await navigator.share({
+            files: [shareFile],
+            title: 'Lumina3D — 3D Studio Relight',
+            text: 'Rescued this dark photo with Lumina3D 3D Relight & f/1.4 Bokeh!',
+          });
+          showToast('Shared Before/After card!', 'vip');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      triggerDownload(blob, filename);
+      showToast('Saved Before/After comparison card for TikTok/Reels!', 'success');
+    } catch (err) {
+      showToast(`Share card error: ${err.message}`, 'error');
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   _setViewMode(mode) {

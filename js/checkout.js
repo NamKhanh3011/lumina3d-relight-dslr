@@ -342,7 +342,7 @@ export class CheckoutManager {
       if (!res || res.status === 404 || res.status === 405) {
         const p = Number(localStorage.getItem('lumina3d_local_passes') || (this.isActive ? '1' : '0'));
         const e = Number(localStorage.getItem('lumina3d_local_exports') || '0');
-        data = { total_passes: p, active_passes: this.isActive ? 1 : 0, revenue_usd: p, total_vip_exports: e };
+        data = { total_passes: p, active_passes: this.isActive ? 1 : 0, revenue_usd: p * 1.99, total_vip_exports: e };
       } else {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         data = await res.json();
@@ -400,10 +400,10 @@ export class CheckoutManager {
       o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) • VIP Unlocked';
     } else {
       o.vipBadgeEl.classList.remove('active');
-      o.vipBadgeTextEl.textContent = '$1 / 24h VIP Pass';
+      o.vipBadgeTextEl.textContent = '$1.99 / 24h VIP';
       o.vipBadgeTextEl.classList.remove('mono');
       o.exportVipBtnEl.classList.remove('unlocked');
-      o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) — $1 / 24h Pass';
+      o.exportVipTextEl.textContent = 'Export 4K Ultra-HD Master (3840p) — $1.99 / 24h';
     }
   }
 }
